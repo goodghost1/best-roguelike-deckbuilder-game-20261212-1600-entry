@@ -235,11 +235,14 @@ export function endTurn(s) {
   const floaters = [];
   if (!c || c.phase !== 'player') return floaters;
   c.phase = 'enemy';
+  s.selectedCard = -1;
+  const vulnWasActive = (c.playerVuln ?? 0) > 0;
+  if (c.playerWeak > 0) c.playerWeak--;
   c.discardPile.push(...c.hand);
   c.hand = [];
   s.turns++;
 
-  for (const enemy of c.enemies) {
+  for (const enemy of [...c.enemies]) {
     if (enemy.hp <= 0) continue;
     // Burn ticks before the wraith acts; ember charm makes it bite harder.
     if (enemy.burn > 0) {
@@ -300,8 +303,7 @@ export function endTurn(s) {
   c.phase = 'player';
   c.block = c.plating;
   c.energy = c.maxEnergy;
-  if (c.playerVuln > 0) c.playerVuln--;
-  if (c.playerWeak > 0) c.playerWeak--;
+  if (vulnWasActive && c.playerVuln > 0) c.playerVuln--;
   drawCards(s, 5);
   s.log = `Turn ${c.turn}. Flame ${s.flame}/10. Read the intents, keeper.`;
   return floaters;
